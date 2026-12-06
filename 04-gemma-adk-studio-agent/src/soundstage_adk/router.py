@@ -44,7 +44,7 @@ class ModelRouter:
         *,
         gemma_model: str = "gemma3:4b",
         gemma_region: str = "europe-west4",
-        gemini_model: str = "gemini-3.8-flash",
+        gemini_model: str = "gemini-3.5-flash",
         gemini_region: str = "europe-west3",
     ) -> None:
         self.gemma_model = gemma_model
@@ -167,7 +167,7 @@ def route_studio_task(
     router = ModelRouter(
         gemma_model=os.getenv("GEMMA_MODEL", "gemma3:4b"),
         gemma_region=os.getenv("GEMMA_REGION", "europe-west4"),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
         gemini_region=os.getenv("GCP_REGION", "europe-west3"),
     )
     return router.route(

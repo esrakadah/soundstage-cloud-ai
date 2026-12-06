@@ -16,9 +16,16 @@ Future<void> main() async {
   };
 
   final pipelineService = AudioPipelineService(config: config, geminiClient: geminiClient);
+  final iamSigner = (config.gcsBucket.isNotEmpty && config.signerServiceAccountEmail.isNotEmpty)
+      ? IamCredentialsBlobSigner(
+          serviceAccountEmail: config.signerServiceAccountEmail,
+          tokenProvider: config.vertexAccessToken.isEmpty ? null : () async => config.vertexAccessToken,
+        )
+      : null;
   final signedUploadService = SignedUploadService(
     bucket: config.gcsBucket,
     serviceAccountEmail: config.signerServiceAccountEmail,
+    blobSigner: iamSigner?.sign,
   );
 
   final handler = buildPipelineHandler(

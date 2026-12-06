@@ -72,7 +72,9 @@ class PipelineConfig {
 
   static const int defaultPort = 8080;
   static const String defaultRegion = 'europe-west3';
-  static const String defaultModelId = 'gemini-3.8-flash';
+
+  /// Regional EU default served on `europe-west3`; set `GEMINI_MODEL=gemini-3.8-flash` only when targeting `global`.
+  static const String defaultModelId = 'gemini-3.5-flash';
   static const Duration defaultRequestTimeout = Duration(seconds: 8);
   static const int defaultMaxInlineWavBytes = 14 * 1024 * 1024;
 

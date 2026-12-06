@@ -1,11 +1,59 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:http/http.dart' as http;
 import 'package:soundstage_cloud_run_pipeline/src/models.dart';
+import 'package:soundstage_cloud_run_pipeline/src/vertex_gemini_client.dart';
 
 /// Signs a V4 SHA-256 digest using a Google Cloud service account (for example
 /// via IAM Credentials `projects.serviceAccounts.signBlob`) and returns lowercase hex.
 typedef BlobSigner = Future<String> Function(List<int> bytesToSign);
+
+/// Signs V4 canonical request digests via IAM Credentials
+/// `projects.serviceAccounts.signBlob` so Cloud Run instances without private key
+/// JSON files can mint production GCS signed PUT URLs.
+class IamCredentialsBlobSigner {
+  IamCredentialsBlobSigner({
+    required this.serviceAccountEmail,
+    http.Client? httpClient,
+    TokenProvider? tokenProvider,
+  }) : _httpClient = httpClient ?? http.Client(),
+       _tokenProvider = tokenProvider;
+
+  final String serviceAccountEmail;
+  final http.Client _httpClient;
+  final TokenProvider? _tokenProvider;
+
+  Uri get signBlobUri => Uri.parse(
+    'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/'
+    '${Uri.encodeComponent(serviceAccountEmail)}:signBlob',
+  );
+
+  Future<String> sign(List<int> bytesToSign) async {
+    if (serviceAccountEmail.isEmpty) {
+      throw StateError('SIGNER_SERVICE_ACCOUNT_EMAIL must be configured for IAM signBlob');
+    }
+    final token = await (_tokenProvider?.call() ?? VertexAiGeminiClient.metadataServerToken(_httpClient));
+    final response = await _httpClient.post(
+      signBlobUri,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'payload': base64Encode(bytesToSign)}),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('IAM signBlob failed with HTTP ${response.statusCode}');
+    }
+    final decoded = jsonDecode(response.body) as Map<String, Object?>;
+    final signedBlob = decoded['signedBlob'] as String? ?? '';
+    if (signedBlob.isEmpty) {
+      throw StateError('IAM signBlob returned an empty signedBlob');
+    }
+    final signatureBytes = base64Decode(signedBlob);
+    return signatureBytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+  }
+}
 
 /// Generates Google Cloud Storage V4 signed PUT upload URLs so audio stems
 /// larger than the 14 MB inline Gemini cap bypass client-side size limits.

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:soundstage_cloud_run_pipeline/soundstage_cloud_run_pipeline.dart';
 import 'package:test/test.dart';
 
@@ -102,6 +104,51 @@ void main() {
         ),
         throwsA(isA<BadRequestException>()),
       );
+    });
+
+    test('IamCredentialsBlobSigner calls iamcredentials signBlob and returns lowercase hex', () async {
+      late http.Request capturedRequest;
+      final mockHttp = MockClient((request) async {
+        capturedRequest = request;
+        return http.Response(
+          jsonEncode({
+            'signedBlob': base64Encode([0xde, 0xad, 0xbe, 0xef, 0x09]),
+          }),
+          200,
+        );
+      });
+
+      final signer = IamCredentialsBlobSigner(
+        serviceAccountEmail: 'pipeline@example.iam.gserviceaccount.com',
+        httpClient: mockHttp,
+        tokenProvider: () async => 'iam-oauth-token',
+      );
+      final service = SignedUploadService(
+        bucket: 'soundstage-eu-stems',
+        serviceAccountEmail: 'pipeline@example.iam.gserviceaccount.com',
+        clock: fixedClock,
+        blobSigner: signer.sign,
+      );
+
+      final response = await service.createUploadUrl(
+        const SignedUploadRequest(
+          sessionId: 'eu-session-01',
+          takeId: 'take-02',
+          contentType: 'audio/wav',
+          sizeBytes: 18 * 1024 * 1024,
+        ),
+      );
+
+      expect(
+        capturedRequest.url.toString(),
+        'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/'
+        'pipeline%40example.iam.gserviceaccount.com:signBlob',
+      );
+      expect(capturedRequest.headers['Authorization'], 'Bearer iam-oauth-token');
+      final decodedBody = jsonDecode(capturedRequest.body) as Map<String, Object?>;
+      expect(decodedBody['payload'], isA<String>());
+      expect(response.signedMode, 'v4_iam_signed');
+      expect(response.uploadUrl, endsWith('&X-Goog-Signature=deadbeef09'));
     });
   });
 }

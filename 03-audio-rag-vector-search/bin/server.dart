@@ -8,6 +8,8 @@ Future<void> main() async {
   final port = int.tryParse(env['PORT'] ?? '') ?? 8080;
   final projectId = (env['GCP_PROJECT_ID'] ?? '').trim();
   final region = (env['GCP_REGION'] ?? 'europe-west3').trim();
+  final geminiModelRaw = (env['GEMINI_MODEL'] ?? VertexAiRagSynthesizer.defaultModelId).trim();
+  final geminiModel = geminiModelRaw.isEmpty ? VertexAiRagSynthesizer.defaultModelId : geminiModelRaw;
   final backend = (env['RAG_BACKEND'] ?? (projectId.isEmpty ? 'offline' : 'vertex_ai')).trim();
   final token = (env['VERTEX_ACCESS_TOKEN'] ?? '').trim();
   final tokenProvider = token.isEmpty ? null : () async => token;
@@ -21,7 +23,12 @@ Future<void> main() async {
       : InMemoryVectorStore();
 
   final synthesizer = backend == 'vertex_ai'
-      ? VertexAiRagSynthesizer(projectId: projectId, region: region, tokenProvider: tokenProvider)
+      ? VertexAiRagSynthesizer(
+          projectId: projectId,
+          region: region,
+          modelId: geminiModel,
+          tokenProvider: tokenProvider,
+        )
       : const DeterministicGroundedSynthesizer();
 
   final pipeline = AudioRagPipeline(
@@ -43,7 +50,9 @@ Future<void> main() async {
   );
 
   final server = await io.serve(handler, InternetAddress.anyIPv4, port);
-  stdout.writeln('soundstage-audio-rag listening on :${server.port} (region=$region, backend=$backend)');
+  stdout.writeln(
+    'soundstage-audio-rag listening on :${server.port} (region=$region, backend=$backend, model=$geminiModel)',
+  );
 
   Future<void> shutdown(ProcessSignal _) async {
     await server.close();

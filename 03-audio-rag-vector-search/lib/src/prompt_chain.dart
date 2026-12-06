@@ -127,7 +127,7 @@ class VertexAiRagSynthesizer implements RagSynthesizer {
   }) : _httpClient = httpClient ?? http.Client(),
        _tokenProvider = tokenProvider;
 
-  static const String defaultModelId = 'gemini-3.8-flash';
+  static const String defaultModelId = 'gemini-3.5-flash';
 
   final String projectId;
   final String region;

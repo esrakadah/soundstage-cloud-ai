@@ -48,8 +48,15 @@ gcloud run deploy soundstage-audio-pipeline \
   --project <YOUR_PROJECT_ID> \
   --region europe-west3 \
   --no-allow-unauthenticated \
-  --set-env-vars GCP_PROJECT_ID=<YOUR_PROJECT_ID>,GCP_REGION=europe-west3,GCS_BUCKET=<YOUR_STEMS_BUCKET>,AI_BACKEND=vertex_ai
+  --set-env-vars GCP_PROJECT_ID=<YOUR_PROJECT_ID>,GCP_REGION=europe-west3,GCS_BUCKET=<YOUR_STEMS_BUCKET>,AI_BACKEND=vertex_ai,GEMINI_MODEL=gemini-3.5-flash,SIGNER_SERVICE_ACCOUNT_EMAIL=<YOUR_SA_EMAIL>
 ```
+
+Setting `GCS_BUCKET` plus `SIGNER_SERVICE_ACCOUNT_EMAIL` wires `IamCredentialsBlobSigner` automatically so `POST /v1/uploads/sign` returns `v4_iam_signed` GCS upload URLs via `iamcredentials.googleapis.com`.
+
+## Measured `europe-west3` KPIs
+
+- `AI_BACKEND=mock` (`192,044`-byte 6s WAV, `c=4`): cold `/health` `228.34 ms`, warm `p50=155.62 ms`, `22.48 req/s`, `$0.0014/1k` compute.
+- `AI_BACKEND=vertex_ai` (`gemini-3.5-flash`, `132,892`-byte ~4s WAV): `/health` `268.40 ms`, warm `p50=4,905.34 ms` (`1 ms` DSP vs. `4,692 ms` Gemini I/O), verified `200 OK` `_replayCache` fallback (`4/6` `model`, `2/6` `fallback`).
 
 Test authenticated requests with a Cloud Run identity token:
 

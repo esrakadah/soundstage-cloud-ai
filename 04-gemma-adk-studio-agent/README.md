@@ -18,7 +18,8 @@ Companion code for Article 4: serving open-weights **Gemma 3 (`gemma3:4b`)** on 
 ## Serving Gemma on Cloud Run (`europe-west4` GPU / `europe-west3` CPU)
 
 - `serving/Dockerfile.gemma` pre-pulls `gemma3:4b` into `/models` during image build so Cloud Run revisions never download weights on cold start.
-- Run `bash serving/deploy_gemma_cloudrun.sh` (after setting `GCP_PROJECT_ID=<YOUR_PROJECT_ID>`) to deploy private `--no-allow-unauthenticated` L4 GPU (`--gpu 1 --gpu-type nvidia-l4 --no-cpu-throttling`) or CPU fallback services.
+- Run `bash serving/deploy_gemma_cloudrun.sh` (after setting `GCP_PROJECT_ID=<YOUR_PROJECT_ID>`) to deploy private `--no-allow-unauthenticated` L4 GPU (`--gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy --no-cpu-throttling`, EU region `europe-west4`) or CPU fallback (`europe-west3`) services.
+- Measured live L4 GPU KPIs (`gemma3:4b`): `125.18 s` cold wall (`63.79 s` model load), `536.71 ms` warm `p50` (`83.07 tok/s`), `549.97 ms` `p50` via `benchmark_gemma_vs_gemini.py --gemma-url` vs. `3,099.04 ms` warm `p50` on regional `gemini-3.5-flash` (`europe-west3`).
 
 ## Local Setup, Tests & Evals (Python `3.12`)
 

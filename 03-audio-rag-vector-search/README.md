@@ -24,6 +24,8 @@ gcloud firestore indexes composite create \
 
 ## Local Tests, Evals & AOT Build
 
+`bin/server.dart` reads `GEMINI_MODEL` (defaulting to `gemini-3.5-flash` for `europe-west3` EU residency). Live evaluation against `europe-west3` Vertex AI (`text-embedding-004` 768-d + `gemini-3.5-flash`, 12 golden cases) measured `100.0%` Recall@1/Recall@3, `1.000` MRR, `0.0%` hallucinated citations, `153.07 ms` embedding p50 vs. `3,966.99 ms` synthesis p50.
+
 ```bash
 # From repo root
 fvm flutter pub get

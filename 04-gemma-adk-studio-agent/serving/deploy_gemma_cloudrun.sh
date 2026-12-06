@@ -20,8 +20,10 @@ gcloud run deploy soundstage-gemma-gpu \\
   --no-allow-unauthenticated \\
   --cpu 4 --memory 16Gi \\
   --gpu 1 --gpu-type nvidia-l4 \\
+  --no-gpu-zonal-redundancy \\
   --no-cpu-throttling \\
-  --concurrency 4 --max-instances 2
+  --min-instances 0 --max-instances 2 \\
+  --concurrency 4
 EOF
 
 echo ""
@@ -33,5 +35,6 @@ gcloud run deploy soundstage-gemma-cpu \\
   --region ${REGION_CPU} \\
   --no-allow-unauthenticated \\
   --cpu 4 --memory 8Gi \\
-  --concurrency 1 --max-instances 2
+  --min-instances 0 --max-instances 2 \\
+  --concurrency 1
 EOF
