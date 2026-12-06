@@ -1,0 +1,11 @@
+.git
+.dart_tool
+**/.dart_tool
+build
+**/build
+.fvm
+.DS_Store
+coverage
+.env
+*.local.json
+01-dsp-web-audio/web_audio_lab

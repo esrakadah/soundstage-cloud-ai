@@ -38,3 +38,26 @@ jobs:
       - name: Build Web Audio Lab for the web
         working-directory: 01-dsp-web-audio/web_audio_lab
         run: flutter build web --release --no-web-resources-cdn
+
+  stage2:
+    name: Stage 2 Cloud Run Audio Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.9
+          cache: true
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Test Cloud Run audio pipeline
+        working-directory: 02-cloud-run-audio-pipeline
+        run: dart test --reporter expanded
+
+      - name: Compile Cloud Run AOT binary
+        working-directory: 02-cloud-run-audio-pipeline
+        run: mkdir -p build && dart compile exe bin/server.dart -o build/server
