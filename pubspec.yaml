@@ -8,6 +8,7 @@ workspace:
   - 01-dsp-web-audio/dsp_alignment
   - 01-dsp-web-audio/web_audio_lab
   - 02-cloud-run-audio-pipeline
+  - 03-audio-rag-vector-search
 
 dev_dependencies:
   very_good_analysis: ^10.3.0

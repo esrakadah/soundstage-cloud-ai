@@ -1,0 +1,17 @@
+substitutions:
+  _REGION: europe-west3
+  _REPO: soundstage-cloud-ai
+  _SERVICE: soundstage-audio-rag
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - 03-audio-rag-vector-search/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}

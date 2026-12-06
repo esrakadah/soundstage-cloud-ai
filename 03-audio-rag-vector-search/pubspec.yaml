@@ -1,0 +1,19 @@
+name: soundstage_audio_rag
+description: Grounded multi-take audio and lyric RAG with Gemini Embeddings, Firestore Vector Search, 3-step prompt chaining, and strict citation evals.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  crypto: ^3.0.7
+  http: ^1.3.0
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
+  soundstage_dsp_alignment:
+    path: ../01-dsp-web-audio/dsp_alignment
+
+dev_dependencies:
+  test: ^1.25.0

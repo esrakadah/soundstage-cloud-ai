@@ -27,6 +27,12 @@ test:
 	(cd 01-dsp-web-audio/web_audio_lab && $(FLUTTER) test --reporter expanded)
 	@echo "==> 02-cloud-run-audio-pipeline"
 	(cd 02-cloud-run-audio-pipeline && $(DART) test --reporter expanded)
+	@echo "==> 03-audio-rag-vector-search"
+	(cd 03-audio-rag-vector-search && $(DART) test --reporter expanded)
+
+.PHONY: eval-rag
+eval-rag:
+	$(DART) run 03-audio-rag-vector-search/tool/eval_rag.dart --strict
 
 .PHONY: web-build
 web-build:
@@ -38,12 +44,14 @@ run-web:
 
 .PHONY: aot-build
 aot-build:
-	mkdir -p 02-cloud-run-audio-pipeline/build
+	mkdir -p 02-cloud-run-audio-pipeline/build 03-audio-rag-vector-search/build
 	cd 02-cloud-run-audio-pipeline && $(DART) compile exe bin/server.dart -o build/server
+	cd 03-audio-rag-vector-search && $(DART) compile exe bin/server.dart -o build/server
 
 .PHONY: docker-build
 docker-build:
 	docker build -f 02-cloud-run-audio-pipeline/Dockerfile -t soundstage-audio-pipeline:local .
+	docker build -f 03-audio-rag-vector-search/Dockerfile -t soundstage-audio-rag:local .
 
 .PHONY: benchmark-local
 benchmark-local:
