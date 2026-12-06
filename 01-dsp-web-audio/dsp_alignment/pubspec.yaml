@@ -1,0 +1,11 @@
+name: soundstage_dsp_alignment
+description: Pure-Dart radix-2 FFT audio alignment, WAV codec, waveform peak downsampler, and vocal onset detector. Zero runtime dependencies.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dev_dependencies:
+  test: ^1.25.0

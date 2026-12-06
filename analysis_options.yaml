@@ -1,0 +1,36 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve
+
+analyzer:
+  exclude:
+    - fixtures/**
+    # Build output: Xcode's Swift package checkouts under apps/editor/build carry Dart sources.
+    - build/**
+    - "**/build/**"
+    - "**/*.g.dart"
+    # Pigeon definitions import package:pigeon, which runs from a global activation (see packages/media_native/README.md).
+    - "**/pigeons/**"
+    - "**/*.freezed.dart"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    cascade_invocations: false
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    flutter_style_todos: false
+    implicit_call_tearoffs: false
+    discarded_futures: false
+    avoid_catches_without_on_clauses: false
+    avoid_positional_boolean_parameters: false
+    # Started firing when apps/editor moved to Dart 3.12 for the `record`
+    # package. Its fix is to name the parameter after the private field, so a
+    # call site reads `GeminiLyricsTranscriber(_mediaNative: ...)`. A private
+    # name in a public signature is worse than the assignment it replaces.
+    prefer_initializing_formals: false

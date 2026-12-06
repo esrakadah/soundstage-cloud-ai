@@ -1,0 +1,19 @@
+name: soundstage_web_audio_lab
+description: Interactive Flutter Web Audio synthesis and O(pixels) waveform + onset visualizer for Stage 1 of SoundStage Cloud AI.
+publish_to: none
+resolution: workspace
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.0
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  soundstage_dsp_alignment:
+    path: ../dsp_alignment
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

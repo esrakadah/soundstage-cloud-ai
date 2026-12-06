@@ -1,0 +1,12 @@
+name: soundstage_cloud_ai_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+workspace:
+  - 01-dsp-web-audio/dsp_alignment
+  - 01-dsp-web-audio/web_audio_lab
+
+dev_dependencies:
+  very_good_analysis: ^10.3.0

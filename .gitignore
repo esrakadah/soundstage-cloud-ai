@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+**/build/
+.fvm/
+.DS_Store
+coverage/
+.env
+*.local.json
+fixtures/
+pubspec.lock
+**/pubspec.lock

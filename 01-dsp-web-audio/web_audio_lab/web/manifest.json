@@ -1,0 +1,11 @@
+{
+  "name": "SoundStage Web Audio & DSP Lab",
+  "short_name": "SoundStage Lab",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B132B",
+  "theme_color": "#0B132B",
+  "description": "Interactive Web Audio synthesis and pure-Dart DSP visualizer.",
+  "orientation": "landscape-primary",
+  "prefer_related_applications": false
+}

@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  stage1:
+    name: Stage 1 DSP & Web Audio Lab
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.9
+          cache: true
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Analyze workspace
+        run: dart analyze --fatal-infos
+
+      - name: Check formatting
+        run: git ls-files -z --cached --others --exclude-standard '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
+
+      - name: Test Pure-Dart DSP package
+        working-directory: 01-dsp-web-audio/dsp_alignment
+        run: dart test --reporter expanded
+
+      - name: Test Web Audio Lab app
+        working-directory: 01-dsp-web-audio/web_audio_lab
+        run: flutter test --reporter expanded
+
+      - name: Build Web Audio Lab for the web
+        working-directory: 01-dsp-web-audio/web_audio_lab
+        run: flutter build web --release --no-web-resources-cdn
