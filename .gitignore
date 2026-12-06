@@ -9,3 +9,10 @@ coverage/
 fixtures/
 pubspec.lock
 **/pubspec.lock
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

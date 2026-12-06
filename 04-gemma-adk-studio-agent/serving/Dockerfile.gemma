@@ -1,0 +1,18 @@
+# Self-hosted Gemma 3 4B serving image for Cloud Run (GPU L4 or quantized CPU).
+# Pre-pulls weights at build time so Cloud Run cold starts never fetch from public registries.
+FROM ollama/ollama:latest
+
+ENV OLLAMA_HOST=0.0.0.0:8080
+ENV OLLAMA_MODELS=/models
+ENV OLLAMA_KEEP_ALIVE=-1
+ARG GEMMA_MODEL=gemma3:4b
+
+RUN mkdir -p /models && \
+    ollama serve & \
+    SERVER_PID=$!; \
+    sleep 3; \
+    ollama pull "${GEMMA_MODEL}"; \
+    kill "${SERVER_PID}" && wait "${SERVER_PID}" || true
+
+EXPOSE 8080
+ENTRYPOINT ["ollama", "serve"]

@@ -88,3 +88,32 @@ jobs:
       - name: Compile Audio RAG AOT binary
         working-directory: 03-audio-rag-vector-search
         run: mkdir -p build && dart compile exe bin/server.dart -o build/server
+
+  stage4:
+    name: Stage 4 Gemma Cloud Run, ADK & A2A
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Stage 4 dependencies
+        working-directory: 04-gemma-adk-studio-agent
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint Stage 4 with Ruff
+        working-directory: 04-gemma-adk-studio-agent
+        run: ruff check src tests tool
+
+      - name: Run Stage 4 pytest suite
+        working-directory: 04-gemma-adk-studio-agent
+        run: pytest -v
+
+      - name: Run strict Stage 4 DSP & routing evals
+        working-directory: 04-gemma-adk-studio-agent
+        run: python tool/eval_stage4.py --strict
